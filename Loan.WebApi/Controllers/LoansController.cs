@@ -3,11 +3,11 @@ using Loan.Domain.UseCases.LoanOperations.ChangeLoan;
 using Loan.Domain.UseCases.LoanOperations.CreateLoan;
 using Loan.Domain.UseCases.LoanOperations.FiltersQuery;
 using Loan.Domain.UseCases.LoanOperations.GetLoans;
-using LoanWebApi.Models;
+using Loan.WebApi.Models;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
 
-namespace LoanWebApi.Controllers;
+namespace Loan.WebApi.Controllers;
 
 
 [ApiController]
@@ -15,7 +15,7 @@ namespace LoanWebApi.Controllers;
 public class LoansController(ILogger<LoansController> _logger,IMediator mediator):ControllerBase
 {
     //Получение всех заявок
-    [HttpPost("get")]
+    [HttpGet("get")]
     public async Task<IActionResult> GetLoans(
         CancellationToken token)
     {

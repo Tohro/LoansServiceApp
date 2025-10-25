@@ -1,4 +1,4 @@
-namespace LoanWebApi.Models;
+namespace Loan.WebApi.Models;
 
 public record CreateLoan(
     decimal Amount,

@@ -1,6 +1,6 @@
 using Contract.Models;
 
-namespace LoanWebApi.Models;
+namespace Loan.WebApi.Models;
 
 public class Loan
 {

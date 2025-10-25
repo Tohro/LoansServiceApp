@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Infrastructure;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
 
-namespace LoanWebApi.Infrastructure;
+namespace Loan.WebApi.Infrastructure;
 
 
 public static class ProblemDetailsFactoryExtensions
@@ -18,7 +18,7 @@ public static class ProblemDetailsFactoryExtensions
 
         foreach (var error in validationException.Errors)
         {
-            modelStateDictionary.AddModelError(error.PropertyName,error.ErrorCode);
+            modelStateDictionary.AddModelError(error.PropertyName,error.ErrorMessage);
         }
         
         return factory.CreateValidationProblemDetails(context, modelStateDictionary, code,

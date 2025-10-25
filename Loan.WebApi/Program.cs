@@ -1,7 +1,10 @@
+using Loan.Domain.DependencyInjection;
 using Loan.Storage;
 using Loan.Storage.DependencyInjection;
+using Loan.WebApi.Middleware;
 
-namespace LoanWebApi;
+
+namespace Loan.WebApi;
 
 public class Program
 {
@@ -15,10 +18,12 @@ public class Program
         // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
         builder.Services.AddEndpointsApiExplorer();
         builder.Services.AddSwaggerGen();
+        builder.Services.AddControllers();
         
         var zsConnection=builder.Configuration.GetConnectionString("Postgres");
-        builder.Services.AddDomainStorage(zsConnection);
+        builder.Services.AddDomain().AddDomainStorage(zsConnection);
         builder.Services.AddTransient<DbLoanContext>();
+        
         var app = builder.Build();
 
         // Configure the HTTP request pipeline.
@@ -28,11 +33,11 @@ public class Program
             app.UseSwaggerUI();
         }
 
-        app.UseHttpsRedirection();
-
+        //app.UseHttpsRedirection();
+        app.MapControllers();
         app.UseAuthorization();
         
-
+        app.UseMiddleware<ErrorHandlerMiddleware>();
         app.Run();
     }
 }

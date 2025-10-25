@@ -2,7 +2,7 @@ using FluentValidation;
 
 namespace Loan.Domain.UseCases.LoanOperations.CreateLoan;
 
-internal class CreateLoanCommandValidator: AbstractValidator<CreateLoanCommand>
+public class CreateLoanCommandValidator: AbstractValidator<CreateLoanCommand>
 {
     public CreateLoanCommandValidator()
     {

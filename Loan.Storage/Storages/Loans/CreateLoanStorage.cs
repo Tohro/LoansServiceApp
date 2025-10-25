@@ -33,7 +33,7 @@ internal class CreateLoanStorage(
         Domain.Models.Loan loanNew = new ()
         {
             Status = LoanStatus.Published,
-            Number = guidFactory.GetGuid().ToString(),
+            Number = loan.Number,
             Amount = amount,
             TermValue = termValue,
             InterestValue = interestValue,

@@ -1,10 +1,10 @@
 using Loan.Domain.UseCases;
-using LoanWebApi.Infrastructure;
+using Loan.WebApi.Infrastructure;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
 using Microsoft.AspNetCore.Mvc.Infrastructure;
 
-namespace LoanWebApi.Middleware;
+namespace Loan.WebApi.Middleware;
 public class ResultFilter(ProblemDetailsFactory detailsFactory, ILogger<ResultFilter> logger) : IAsyncResultFilter
 {
     public async Task OnResultExecutionAsync(ResultExecutingContext context, ResultExecutionDelegate next)

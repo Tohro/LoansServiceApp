@@ -1,11 +1,9 @@
-
-
 using FluentValidation;
-using LoanWebApi.Infrastructure;
+using Loan.WebApi.Infrastructure;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Infrastructure;
 
-namespace LoanWebApi.Middleware;
+namespace Loan.WebApi.Middleware;
 
 public class ErrorHandlerMiddleware
 {

@@ -3,7 +3,7 @@ using Loan.Domain.UseCases.LoanOperations.ChangeLoan;
 
 namespace Loan.Domain.UseCases.LoanOperations.CreateLoan;
 
-internal class UpdateLoanCommandValidator: AbstractValidator<UpdateLoanCommand>
+public class UpdateLoanCommandValidator: AbstractValidator<UpdateLoanCommand>
 {
     public UpdateLoanCommandValidator()
     {
