@@ -1,22 +1,22 @@
 ﻿
 Microsoft Visual Studio Solution File, Format Version 12.00
-Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "backend", "backend", "{AEB308F5-D72A-4A22-BE90-B0D9FB6A9F27}"
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Backend", "Backend\", "{AEB308F5-D72A-4A22-BE90-B0D9FB6A9F27}"
 	ProjectSection(SolutionItems) = preProject
-		docker-compose.yml = docker-compose.yml
-		.env = .env
+		Backend\.env = Backend\.env
+		Backend\docker-compose.yml = Backend\docker-compose.yml
 	EndProjectSection
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Loan.WebApi", "Loan.WebApi\Loan.WebApi.csproj", "{7CF2E739-2510-4D36-8622-DDC694F16777}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Loan.WebApi", "Backend\Loan.WebApi\Loan.WebApi.csproj", "{7CF2E739-2510-4D36-8622-DDC694F16777}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Loan.Domain", "Loan.Domain\Loan.Domain.csproj", "{E061A069-BA6A-466E-A315-883B1D078D26}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Loan.Domain", "Backend\Loan.Domain\Loan.Domain.csproj", "{E061A069-BA6A-466E-A315-883B1D078D26}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Loan.Storage", "Loan.Storage\Loan.Storage.csproj", "{3FFF442E-E1D5-40AF-9A14-D22A93A30516}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Loan.Storage", "Backend\Loan.Storage\Loan.Storage.csproj", "{3FFF442E-E1D5-40AF-9A14-D22A93A30516}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Contract.Models", "Contract.Models\Contract.Models.csproj", "{2C88B430-3DD9-4F98-8DDB-6315B48BFFEB}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Contract.Models", "Backend\Contract.Models\Contract.Models.csproj", "{2C88B430-3DD9-4F98-8DDB-6315B48BFFEB}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Loan.Domain.DependencyInjection", "Loan.Domain.DependencyInjection\Loan.Domain.DependencyInjection.csproj", "{3EC52881-558D-46AE-8B6A-783F849C283B}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Loan.Domain.DependencyInjection", "Backend\Loan.Domain.DependencyInjection\Loan.Domain.DependencyInjection.csproj", "{3EC52881-558D-46AE-8B6A-783F849C283B}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Loan.Storage.DependencyInjection", "Loan.Storage.DependencyInjection\Loan.Storage.DependencyInjection.csproj", "{486AF5F6-F5EF-4383-9DB9-D9BEA714B292}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Loan.Storage.DependencyInjection", "Backend\Loan.Storage.DependencyInjection\Loan.Storage.DependencyInjection.csproj", "{486AF5F6-F5EF-4383-9DB9-D9BEA714B292}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
