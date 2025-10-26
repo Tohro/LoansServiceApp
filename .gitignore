@@ -44,8 +44,7 @@ TestResults/
 *.coverage
 *.coveragexml
 
-# Entity Framework
-migrations/
+
 
 # Rider caches (optional, if you want to exclude all)
 .idea_modules/

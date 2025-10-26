@@ -2,6 +2,7 @@ using Loan.Domain.DependencyInjection;
 using Loan.Storage;
 using Loan.Storage.DependencyInjection;
 using Loan.WebApi.Middleware;
+using Microsoft.EntityFrameworkCore;
 
 
 namespace Loan.WebApi;
@@ -44,6 +45,13 @@ public class Program
         {
             app.UseSwagger();
             app.UseSwaggerUI();
+            
+            // 🔧 Автоматическая миграция
+            using (var scope = app.Services.CreateScope())
+            {
+                var db = scope.ServiceProvider.GetRequiredService<DbLoanContext>();
+                db.Database.Migrate(); // применяет все доступные миграции
+            }
         }
         // Используем CORS
         app.UseCors("AllowFrontend");
