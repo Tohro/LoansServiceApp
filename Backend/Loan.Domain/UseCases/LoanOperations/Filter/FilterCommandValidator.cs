@@ -16,7 +16,8 @@ public class FilterCommandValidator : AbstractValidator<FilterCommand>
 
         RuleFor(f => f)
             .Must(f => !f.MinAmount.HasValue || !f.MaxAmount.HasValue || f.MinAmount <= f.MaxAmount)
-            .WithMessage("Минимальная сумма не может превышать максимальную.");
+            .WithMessage("Минимальная сумма не может превышать максимальную.")
+            .WithName("MixMaxAmount");
 
         RuleFor(f => f.MinTerm)
             .GreaterThanOrEqualTo(0)
@@ -28,6 +29,7 @@ public class FilterCommandValidator : AbstractValidator<FilterCommand>
 
         RuleFor(f => f)
             .Must(f => !f.MinTerm.HasValue || !f.MaxTerm.HasValue || f.MinTerm <= f.MaxTerm)
-            .WithMessage("Минимальный срок не может превышать максимальный.");
+            .WithMessage("Минимальный срок не может превышать максимальный.")
+            .WithName("MixMaxTerm");
     }
 }

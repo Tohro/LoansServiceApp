@@ -3,10 +3,10 @@ networks:
     driver: bridge
 
 services:
-  #------------------------------------------------------------    postgresForNS
+  #------------------------------------------------------------    postgres
   postgres:
     container_name: ${NAME_POSTGRES}
-    image: 'postgres:latest'
+    image: 'postgres:17'
     ports:
       - '${PG_OUTER_PORT}:${PG_INNER_PORT}'  # внешний:внутренний
     environment:
@@ -18,17 +18,28 @@ services:
     networks:
       - app_network
   
-  #---------------------------------------------------------
+  #---------------------------------------------------------backend
   loans_backend_api:
     build:
       context: .
-      dockerfile: Loan.WebApi/Dockerfile
+      dockerfile: Backend/Loan.WebApi/Dockerfile
     container_name: "${NAME_CONTAINER_API}"
     ports:
       - "${PORT_OUTER}:${PORT_INNER}"
     environment:
       'ASPNETCORE_ENVIRONMENT': '${ASPNETCORE_ENVIRONMENT}'
       'ASPNETCORE_URLS': 'http://+:${PORT_OUTER}'
+      'CORS__AllowedOrigins': 'http://localhost:5173'
       'ConnectionStrings__Postgres': "Server=postgres;Port=${PG_INNER_PORT};Database=${DATABASE};Username=${POSTGRES_USER};Password=${POSTGRES_PASSWORD};"
+    networks:
+      - app_network
+  #---------------------------------------------------------frontend
+  loans_frontend:
+    build:
+      context: .
+      dockerfile: Frontend/Dockerfile
+    container_name: "${NAME_CONTAINER_FRONTEND}"
+    ports:
+      - "8080:80"
     networks:
       - app_network

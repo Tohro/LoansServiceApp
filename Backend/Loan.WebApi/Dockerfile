@@ -9,17 +9,17 @@ ARG BUILD_CONFIGURATION=Release
 
 WORKDIR /src
 
-COPY ["Loan.WebApi/Loan.WebApi.csproj", "Loan.WebApi/"]
-COPY /Loan.Domain.DependencyInjection/Loan.Domain.DependencyInjection.csproj Loan.Domain.DependencyInjection/
-COPY /Loan.Storage.DependencyInjection/Loan.Storage.DependencyInjection.csproj Loan.Storage.DependencyInjection/
-COPY /Contract.Models/Contract.Models.csproj Contract.Models/ 
-COPY /Loan.Domain/Loan.Domain.csproj Loan.Domain/
-COPY /Loan.Storage/Loan.Storage.csproj Loan.Storage/
+COPY ["Backend/Loan.WebApi/Loan.WebApi.csproj", "Backend/Loan.WebApi/"]
+COPY Backend/Loan.Domain.DependencyInjection/Loan.Domain.DependencyInjection.csproj Backend/Loan.Domain.DependencyInjection/
+COPY Backend/Loan.Storage.DependencyInjection/Loan.Storage.DependencyInjection.csproj Backend/Loan.Storage.DependencyInjection/
+COPY Backend/Contract.Models/Contract.Models.csproj Backend/Contract.Models/ 
+COPY Backend/Loan.Domain/Loan.Domain.csproj Backend/Loan.Domain/
+COPY Backend/Loan.Storage/Loan.Storage.csproj Backend/Loan.Storage/
 
-RUN dotnet restore "Loan.WebApi/Loan.WebApi.csproj"
+RUN dotnet restore "Backend/Loan.WebApi/Loan.WebApi.csproj"
 COPY . .
 
-WORKDIR "/src/Loan.WebApi"
+WORKDIR "/src/Backend/Loan.WebApi"
 RUN dotnet build "Loan.WebApi.csproj" -c $BUILD_CONFIGURATION -o /app/build
 
 FROM build AS publish

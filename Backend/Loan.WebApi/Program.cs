@@ -20,6 +20,19 @@ public class Program
         builder.Services.AddSwaggerGen();
         builder.Services.AddControllers();
         
+        // Добавляем CORS
+        builder.Services.AddCors(options =>
+        {
+            options.AddPolicy("AllowFrontend", policy =>
+            {
+                var origins = builder.Configuration.GetSection("CORS:AllowedOrigins").Get<string[]>();
+                policy.WithOrigins(origins ?? Array.Empty<string>())
+                    .AllowAnyHeader()
+                    .AllowAnyMethod();
+            });
+        });
+
+        
         var zsConnection=builder.Configuration.GetConnectionString("Postgres");
         builder.Services.AddDomain().AddDomainStorage(zsConnection);
         builder.Services.AddTransient<DbLoanContext>();
@@ -32,6 +45,8 @@ public class Program
             app.UseSwagger();
             app.UseSwaggerUI();
         }
+        // Используем CORS
+        app.UseCors("AllowFrontend");
 
         //app.UseHttpsRedirection();
         app.MapControllers();
