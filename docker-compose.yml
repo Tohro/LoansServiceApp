@@ -31,6 +31,8 @@ services:
       'ASPNETCORE_URLS': 'http://+:${PORT_OUTER}'
       'CORS__AllowedOrigins': 'http://localhost:5173'
       'ConnectionStrings__Postgres': "Server=postgres;Port=${PG_INNER_PORT};Database=${DATABASE};Username=${POSTGRES_USER};Password=${POSTGRES_PASSWORD};"
+    depends_on:
+      - postgres
     networks:
       - app_network
   #---------------------------------------------------------frontend
@@ -41,5 +43,7 @@ services:
     container_name: "${NAME_CONTAINER_FRONTEND}"
     ports:
       - "8080:80"
+    depends_on:
+      - loans_backend_api
     networks:
       - app_network
