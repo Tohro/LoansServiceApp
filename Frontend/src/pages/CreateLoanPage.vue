@@ -77,8 +77,8 @@ const submit = async () => {
       interestValue: interestValue.value
     })
 //проверка на сервере
-    if (res.data?.success) {
-      createdLoan.value = res.data.value
+    if (res.status === 200) {
+      createdLoan.value = res.data
       amount.value = 0
       termValue.value = 0
       interestValue.value = 0
@@ -86,7 +86,7 @@ const submit = async () => {
       generalError.value = res.data?.errorMessage || 'Ошибка при создании заявки.'
     }
   } catch (e) {
-    if (e.response?.status === 400 && e.response?.data?.errors) {
+    if (e.status === 400 && e.data?.errors) {
       errors.value = e.response.data.errors
       generalError.value = 'Проверьте корректность введённых данных.'
     } else {

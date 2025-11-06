@@ -24,7 +24,7 @@ const sortedLoans = computed(() =>
 
 const fetchLoans = async () => {
   const res = await getLoans()
-  if (res.data.success) loans.value = res.data.value
+  if (res.status === 200) loans.value = res.data
 }
 
 const filterErrors = ref({})
@@ -33,14 +33,14 @@ const applyFilters = async (filters) => {
   filterErrors.value = {}
   try {
     const res = await filterLoans(filters)
-    if (res.data.success) {
-      loans.value = res.data.value
+    if (res.status === 200) {
+      loans.value = res.data
     } else {
       filterErrors.value = res.data.errors || {}
     }
   } catch (e) {
-    if (e.response?.status === 400 && e.response?.data?.errors) {
-      filterErrors.value = e.response.data.errors
+    if (e.status === 400 && e.data?.errors) {
+      filterErrors.value = e.data.errors
     }
   }
 }
