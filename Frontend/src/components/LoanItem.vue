@@ -30,43 +30,57 @@ const changeStatus = async () => {
 .loan {
   flex: 1 1 calc(33.333% - 16px);
   max-width: calc(33.333% - 16px);
-  box-sizing: border-box;
-  border-radius: 8px;
-  padding: 16px;
-  margin-bottom: 12px;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
-  transition: background-color 0.2s ease;
+  background: white;
+  border-radius: 12px;
+  padding: 20px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  transition: all 0.3s;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  color: #fff;
+  gap: 10px;
+  border-left: 4px solid;
+}
+
+.loan:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
 }
 
 .loan.published {
-  background-color: #5c7fa3; /* светло-синий */
-  border: 1px solid #b3d7ff;
+  border-left-color: #42b983;
 }
 
 .loan.unpublished {
-  background-color: #7a6a6a; /* светло-серый */
-  border: 1px solid #ccc;
+  border-left-color: #eda78b;
+  opacity: 0.85;
 }
 
 .loan div {
-  margin-bottom: 6px;
+  color: #333;
+  font-size: 0.95em;
+}
+
+.loan strong {
+  color: #666;
+  font-weight: 600;
 }
 
 button {
-  padding: 6px 12px;
-  background-color: #42b983;
-  color: white;
-  border: none;
-  border-radius: 4px;
-  cursor: pointer;
+  margin-top: 10px;
   align-self: flex-start;
 }
 
-button:hover {
-  background-color: #36966f;
+@media (max-width: 1024px) {
+  .loan {
+    flex: 1 1 calc(50% - 16px);
+    max-width: calc(50% - 16px);
+  }
+}
+
+@media (max-width: 640px) {
+  .loan {
+    flex: 1 1 100%;
+    max-width: 100%;
+  }
 }
 </style>
