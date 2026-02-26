@@ -92,19 +92,13 @@ docker-backend:
       command: ["--tls=false", "--insecure-registry=gitlab.example.com:5050"]
   variables:
     DOCKER_HOST: tcp://docker-daemon:2375
+    DOCKER_TLS_CERTDIR: ""
   script:
+    # Логинимся с http://
     - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
-
-     # ВАЖНО: копируем Dockerfile в корень для правильного контекста
-    - cp Backend/Loan.WebApi/Dockerfile ./Dockerfile.backend
-    
-    # Проверяем, что артефакты на месте
     - ls -la publish/backend/
-    
-   # Собираем с правильным контекстом (корень проекта)
-    - docker build -f Dockerfile.backend -t $CONTAINER_BACKEND_IMAGE .
-    
-    - docker push $CI_REGISTRY_IMAGE/backend:$CI_COMMIT_SHORT_SHA
+    - docker build -f Backend/Loan.WebApi/Dockerfile  -t $CONTAINER_BACKEND_IMAGE .
+    - docker push $CONTAINER_BACKEND_IMAGE
   needs:
     - build-backend
 
@@ -122,14 +116,11 @@ docker-frontend:
     DOCKER_HOST: tcp://docker-daemon:2375
     DOCKER_TLS_CERTDIR: ""
   script:
-    - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
-    
+    - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY    
     # Проверяем, что есть папка с собранными файлами
-    - ls -la publish/frontend/
-    
+    - ls -la publish/frontend/    
     # Используем Dockerfile прямо из папки Frontend
-    - docker build -f Frontend/Dockerfile -t $CONTAINER_FRONTEND_IMAGE .
-    
+    - docker build -f Frontend/Dockerfile -t $CONTAINER_FRONTEND_IMAGE .    
     - docker push $CONTAINER_FRONTEND_IMAGE
   needs:
     - build-frontend
