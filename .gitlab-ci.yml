@@ -1,6 +1,8 @@
 stages:
   - build-backend
-  #- build-frontend
+  - build-frontend
+  - docker-backend
+  - docker-frontend
   #- docker-compose
 
 variables:
@@ -40,13 +42,96 @@ build-backend:
     - dotnet build Backend/Loan.WebApi/Loan.WebApi.csproj -c Release
     
     # Publish (как в Dockerfile)
-    - dotnet publish Backend/Loan.WebApi/Loan.WebApi.csproj -c Release -o publish/ --no-build
+    - dotnet publish Backend/Loan.WebApi/Loan.WebApi.csproj -c Release -o publish/backend/ --no-build
 
      # Проверяем, что файлы создались
-    - ls -la publish/
+    - ls -la publish/backend/  # проверяем правильную папку
   artifacts:
     paths:
-      - publish/  # ← готовые файлы для Docker
+      - publish/backend/  # ← сохраняем в подпапке backend
     expire_in: 1 hour
 
 #Этап 2: Сборка фронтенда
+build-frontend:
+  stage: build-frontend
+  image: node:20
+  script:
+    # Переходим в папку фронтенда
+    - cd Frontend
+    
+    # Устанавливаем зависимости (как в Dockerfile)
+    - npm ci || npm install
+    
+    # Собираем проект (как в Dockerfile)
+    - npm run build
+    
+    # Создаем папку для артефактов
+    - mkdir -p ../publish/frontend
+    
+    # Копируем собранные файлы (то, что пойдет в nginx)
+    - cp -r dist/* ../publish/frontend/
+    
+    # Копируем конфиг nginx (нужен для Docker)
+    - cp nginx.conf ../publish/frontend/ 2>/dev/null || echo "No nginx.conf"
+    
+    # Возвращаемся в корень
+    - cd ..
+  artifacts:
+    paths:
+      - publish/frontend/  # ← готовые файлы для Docker
+    expire_in: 1 hour
+
+    
+#Этап 3: Сборка образа backend
+docker-backend:
+  stage: docker-backend
+  image: docker:28.0.1
+  services:
+    - docker:dind
+  variables:
+    DOCKER_HOST: tcp://docker:2375
+  script:
+    - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
+
+     # ВАЖНО: копируем Dockerfile в корень для правильного контекста
+    - cp Backend/Loan.WebApi/Dockerfile ./Dockerfile.backend
+    
+    # Проверяем, что артефакты на месте
+    - ls -la publish/backend/
+    
+   # Собираем с правильным контекстом (корень проекта)
+    - docker build -f Dockerfile.backend -t $CONTAINER_BACKEND_IMAGE .
+    
+    - docker push $CI_REGISTRY_IMAGE/backend:$CI_COMMIT_SHORT_SHA
+  needs:
+    - build-backend
+
+
+
+#Этап 4: Сборка образа frontend
+docker-frontend:
+  stage: docker-frontend
+  image: docker:28.0.1
+  services:
+    - name: docker:28.0.1-dind
+      alias: docker-daemon
+      command: ["--tls=false", "--insecure-registry=gitlab.example.com:5050"]
+  variables:
+    DOCKER_HOST: tcp://docker-daemon:2375
+    DOCKER_TLS_CERTDIR: ""
+  script:
+    - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
+    
+    # Проверяем, что есть папка с собранными файлами
+    - ls -la publish/frontend/
+    
+    # Копируем Dockerfile фронтенда
+    - cp Frontend/Dockerfile ./Dockerfile.frontend
+    
+    # ВАЖНО: контекст должен быть корнем проекта, 
+    # чтобы COPY publish/frontend/ работало
+    - docker build -f Dockerfile.frontend -t $FRONTEND_IMAGE .
+    
+    - docker push $FRONTEND_IMAGE
+  needs:
+    - build-frontend
