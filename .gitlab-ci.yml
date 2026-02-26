@@ -1,0 +1,52 @@
+stages:
+  - build-backend
+  #- build-frontend
+  #- docker-compose
+
+variables:
+  # Backend
+  DOTNET_VERSION: '8.0'
+  BACKEND_PROJECT: 'Backend/Loan.WebApi/Loan.WebApi.csproj'
+  
+  # Frontend
+  NODE_VERSION: '20'
+  
+  # Docker
+  CONTAINER_BACKEND_IMAGE: $CI_REGISTRY_IMAGE/backend:$CI_COMMIT_SHORT_SHA
+  CONTAINER_FRONTEND_IMAGE: $CI_REGISTRY_IMAGE/frontend:$CI_COMMIT_SHORT_SHA
+
+cache:
+  key: "$CI_JOB_NAME-$CI_COMMIT_REF_SLUG"
+  paths:
+    - '.nuget/'
+    - 'Backend/**/obj/'
+    - 'Backend/**/bin/'
+    - 'Frontend/node_modules/'
+  policy: pull-push
+
+before_script:
+  - echo "Starting pipeline for $CI_COMMIT_REF_NAME"
+
+
+# Этап 1: Сборка бекенда
+build-backend:
+  stage: build-backend
+  image: mcr.microsoft.com/dotnet/sdk:8.0
+  script:
+    # Restore (как в Dockerfile)
+    - dotnet restore Backend/Loan.WebApi/Loan.WebApi.csproj
+    
+    # Build (как в Dockerfile)
+    - dotnet build Backend/Loan.WebApi/Loan.WebApi.csproj -c Release
+    
+    # Publish (как в Dockerfile)
+    - dotnet publish Backend/Loan.WebApi/Loan.WebApi.csproj -c Release -o publish/ --no-build
+
+     # Проверяем, что файлы создались
+    - ls -la publish/
+  artifacts:
+    paths:
+      - publish/  # ← готовые файлы для Docker
+    expire_in: 1 hour
+
+#Этап 2: Сборка фронтенда
