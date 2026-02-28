@@ -2,28 +2,37 @@ networks:
   app_network:
     driver: bridge
 
+volumes:
+  postgres_data:
+    driver: local
+
 services:
-  #------------------------------------------------------------    postgres
+  #------------------------------------------------------------ postgres
   postgres:
     container_name: ${NAME_POSTGRES}
-    image: 'postgres:17'
+    image: postgres:17
+    restart: unless-stopped
     ports:
-      - '${PG_OUTER_PORT}:${PG_INNER_PORT}'  # внешний:внутренний
+      - "${PG_OUTER_PORT}:${PG_INNER_PORT}"
     environment:
-      - POSTGRES_DB=${POSTGRES_DB}
-      - POSTGRES_USER=${POSTGRES_USER}
-      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
     volumes:
-      - "C:/Docker/${NAME_POSTGRES}:/var/lib/postgresql/data"
+      - postgres_data:/var/lib/postgresql/data  # для Linux!
     networks:
       - app_network
-  
-  #---------------------------------------------------------backend
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  #--------------------------------------------------------- backend
   loans_backend_api:
-    build:
-      context: .
-      dockerfile: Backend/Loan.WebApi/Dockerfile
-    container_name: "${NAME_CONTAINER_API}"
+    container_name: ${NAME_CONTAINER_API}
+    image: gitlab.example.com:5050/toro/loansserviceapp/backend:44229323  # образ из registry!
+    restart: unless-stopped
     ports:
       - "${PORT_OUTER}:${PORT_INNER}"
     environment:
@@ -32,15 +41,16 @@ services:
       'CORS__AllowedOrigins': '${CORS__AllowedOrigins}'
       'ConnectionStrings__Postgres': "Server=postgres;Port=${PG_INNER_PORT};Database=${DATABASE};Username=${POSTGRES_USER};Password=${POSTGRES_PASSWORD};"
     depends_on:
-      - postgres
+      postgres:
+        condition: service_healthy
     networks:
       - app_network
-  #---------------------------------------------------------frontend
+
+  #--------------------------------------------------------- frontend
   loans_frontend:
-    build:
-      context: .
-      dockerfile: Frontend/Dockerfile
-    container_name: "${NAME_CONTAINER_FRONTEND}"
+    container_name: ${NAME_CONTAINER_FRONTEND}
+    image: gitlab.example.com:5050/toro/loansserviceapp/frontend:44229323  # образ из registry!
+    restart: unless-stopped
     ports:
       - "8080:80"
     depends_on:
