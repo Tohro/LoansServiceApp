@@ -2,6 +2,7 @@ stages:
   - test-connection
   - setup
   - setup-docker
+  - pull-images
   - build-backend
   - build-frontend
   - docker-backend
@@ -17,6 +18,7 @@ variables:
   NODE_VERSION: '20'
   
   # Docker
+  REGISTRY: "gitlab.example.com:5050"
   CONTAINER_BACKEND_IMAGE: $CI_REGISTRY_IMAGE/backend:latest
   CONTAINER_FRONTEND_IMAGE: $CI_REGISTRY_IMAGE/frontend:latest
 
@@ -275,7 +277,107 @@ setup-docker:
         echo "🔧 Docker Compose: $(docker-compose --version)"
         echo "------------------------"
       '
-  
+
+pull-images:
+  stage: pull-images
+  image: alpine:latest
+  script:
+    - |
+      ssh -i $SSH_PRIVATE_KEY $SERVER_USER@$SERVER_IP '
+        set -e  # остановиться при любой ошибке
+        
+        echo "=============================="
+        echo "🐳 ЗАГРУЗКА ОБРАЗОВ ИЗ GITLAB REGISTRY"
+        echo "=============================="
+        
+        # 1. Настройка Docker для insecure registry (если ещё не сделано)
+        echo "🔧 Проверка настроек Docker для insecure registry..."
+        
+        # Создаём или обновляем daemon.json
+        sudo mkdir -p /etc/docker
+        if [ ! -f /etc/docker/daemon.json ]; then
+          echo "{}" | sudo tee /etc/docker/daemon.json > /dev/null
+        fi
+        
+        # Добавляем insecure-registries если их нет
+        if ! grep -q "insecure-registries" /etc/docker/daemon.json; then
+          echo "⚙️ Добавляем настройки insecure-registries..."
+          sudo tee /etc/docker/daemon.json <<EOF
+        {
+          "insecure-registries": ["$REGISTRY"]
+        }
+        EOF
+          sudo systemctl restart docker
+          echo "✅ Docker перезапущен с новыми настройками"
+          sleep 5  # даём Docker время запуститься
+        else
+          echo "✅ Настройки insecure-registries уже есть"
+        fi
+        
+        # 2. Аутентификация в GitLab registry
+        echo "------------------------------"
+        echo "🔐 Аутентификация в $REGISTRY..."
+        
+        # Используем переменные из GitLab CI (они автоматически доступны)
+        echo "$CI_REGISTRY_PASSWORD" | docker login $REGISTRY -u $CI_REGISTRY_USER --password-stdin
+        
+        if [ $? -eq 0 ]; then
+          echo "✅ Успешный логин"
+        else
+          echo "❌ Ошибка логина"
+          exit 1
+        fi
+        
+        # 3. Функция для скачивания образа с проверкой
+        pull_image() {
+          local image=$1
+          local name=$2
+          
+          echo "------------------------------"
+          echo "📦 Скачивание $name: $image"
+          
+          # Проверка существования образа через manifest (с --insecure)
+          if docker manifest inspect --insecure $image &> /dev/null; then
+            echo "✅ Образ найден в registry"
+          else
+            echo "❌ Образ НЕ найден в registry"
+            return 1
+          fi
+          
+          # Скачивание образа (pull не требует --insecure, если настроен daemon)
+          docker pull $image
+          
+          if [ $? -eq 0 ]; then
+            echo "✅ $name успешно скачан"
+            docker images $image --format "table {{.Repository}}:{{.Tag}}\t{{.Size}}\t{{.CreatedAt}}"
+          else
+            echo "❌ Ошибка при скачивании $name"
+            return 1
+          fi
+        }
+        
+        # 4. Скачивание образов
+        pull_image "$BACKEND_IMAGE" "Backend"
+        pull_image "$FRONTEND_IMAGE" "Frontend"
+        
+        # 5. Проверка скачанных образов
+        echo "------------------------------"
+        echo "🔍 Список скачанных образов:"
+        docker images | grep "$REGISTRY" || echo "❌ Образы не найдены"
+        
+        # 6. Очистка (опционально, можно закомментировать)
+        # echo "------------------------------"
+        # echo "🧹 Очистка..."
+        # docker system prune -f
+        
+        echo "=============================="
+        echo "🎉 ВСЕ ОБРАЗЫ УСПЕШНО СКАЧАНЫ!"
+        echo "=============================="
+      '
+  needs:
+    - docker-backend
+    - docker-frontend 
+
   # Дополнительно: можно проверить, что curl работает
   after_script:
     - |
@@ -283,4 +385,6 @@ setup-docker:
         curl -I https://google.com 2>/dev/null | head -n1 || echo 'curl работает, но интернет?..'
         echo 'Проверка прав доступа:'
         groups $SERVER_USER | grep docker && echo '✅ Пользователь в группе docker' || echo '⚠️ Пользователь НЕ в группе docker'
+        echo '🔍 Финальная проверка:'
+        docker images | head -n 5
       "
