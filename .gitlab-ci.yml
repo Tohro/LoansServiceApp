@@ -335,9 +335,8 @@ pull-images:
           echo "------------------------------"
           echo "📦 Скачивание $name: $image"
           
-          # Проверка существования образа через manifest
-          # Используем стандартный синтаксис и кавычки
-          if docker manifest inspect --insecure "$image" > /dev/null 2>&1; then
+          # Проверка существования образа через manifest (с --insecure)
+          if docker manifest inspect --insecure "$image" &> /dev/null; then
             echo "✅ Образ найден в registry"
           else
             echo "❌ Образ НЕ найден в registry"
