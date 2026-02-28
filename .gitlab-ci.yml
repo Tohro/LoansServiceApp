@@ -299,14 +299,13 @@ pull-images:
           echo "{}" | sudo tee /etc/docker/daemon.json > /dev/null
         fi
         
-        # Добавляем insecure-registries если их нет
+        # Добавляем insecure-registries если их нет (БЕЗ <<EOF !)
         if ! grep -q "insecure-registries" /etc/docker/daemon.json; then
           echo "⚙️ Добавляем настройки insecure-registries..."
-          sudo tee /etc/docker/daemon.json <<EOF
-        {
-          "insecure-registries": ["$REGISTRY"]
-        }
-        EOF
+          
+          # Создаём JSON строку безопасно
+          echo "{\"insecure-registries\": [\"'"$REGISTRY"'\"]}" | sudo tee /etc/docker/daemon.json > /dev/null
+          
           sudo systemctl restart docker
           echo "✅ Docker перезапущен с новыми настройками"
           sleep 5  # даём Docker время запуститься
@@ -316,10 +315,10 @@ pull-images:
         
         # 2. Аутентификация в GitLab registry
         echo "------------------------------"
-        echo "🔐 Аутентификация в $REGISTRY..."
+        echo "🔐 Аутентификация в '"$REGISTRY"'..."
         
-        # Используем переменные из GitLab CI (они автоматически доступны)
-        echo "$CI_REGISTRY_PASSWORD" | docker login $REGISTRY -u $CI_REGISTRY_USER --password-stdin
+          # Используем --password-stdin для не-интерактивного режима
+        echo "'"$CI_REGISTRY_PASSWORD"'" | docker login gitlab.example.com:5050 -u "'"$CI_REGISTRY_USER"'" --password-stdin
         
         if [ $? -eq 0 ]; then
           echo "✅ Успешный логин"
@@ -378,13 +377,12 @@ pull-images:
     - docker-backend
     - docker-frontend 
 
-  # Дополнительно: можно проверить, что curl работает
   after_script:
     - |
       ssh -i $SSH_PRIVATE_KEY $SERVER_USER@$SERVER_IP "
+        echo '🔍 Финальная проверка:'
         curl -I https://google.com 2>/dev/null | head -n1 || echo 'curl работает, но интернет?..'
         echo 'Проверка прав доступа:'
         groups $SERVER_USER | grep docker && echo '✅ Пользователь в группе docker' || echo '⚠️ Пользователь НЕ в группе docker'
-        echo '🔍 Финальная проверка:'
         docker images | head -n 5
       "
