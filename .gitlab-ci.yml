@@ -1,4 +1,6 @@
 stages:
+  - test-connection
+  - setup  
   - build-backend
   - build-frontend
   - docker-backend
@@ -27,10 +29,46 @@ cache:
   policy: pull-push
 
 before_script:
-  - echo "Starting pipeline for $CI_COMMIT_REF_NAME"
+  - apk add --no-cache openssh-client curl
+  
+  # Настройка SSH для работы с ключом (переменная типа File)
+  - chmod 600 $SSH_PRIVATE_KEY
+  
+  # Добавляем сервер в known_hosts (опционально, для избежания предупреждений)
+  - mkdir -p ~/.ssh
+  - ssh-keyscan -H $SERVER_IP >> ~/.ssh/known_hosts 2>/dev/null
 
+# Этап 1: Проверка подключения
+test-connection:
+  stage: test-connection
+  image: alpine:latest
+  script:
+    - echo "🔍 Проверяем подключение к серверу $SERVER_IP..."
+    - ssh -i $SSH_PRIVATE_KEY -o ConnectTimeout=10 $SERVER_USER@$SERVER_IP "echo '✅ Подключение успешно!' && hostname && whoami"
+  allow_failure: false  # если не подключится, пайплайн упадёт
 
-# Этап 1: Сборка бекенда
+# Этап 2: Проверка и установка curl
+setup:
+  stage: setup
+  image: alpine:latest
+  script:
+    - echo "🔍 Проверяем наличие curl на сервере..."
+    
+    # Проверяем, установлен ли curl
+    - |
+      ssh -i $SSH_PRIVATE_KEY $SERVER_USER@$SERVER_IP '
+        if command -v curl &> /dev/null; then
+          echo "✅ curl уже установлен: $(curl --version | head -n1)"
+        else
+          echo "❌ curl не найден. Устанавливаем..."
+          sudo apt update && sudo apt install curl -y
+          echo "✅ curl установлен: $(curl --version | head -n1)"
+        fi
+      '
+    
+    - echo "🎉 Готово! Сервер готов к работе."
+
+# Этап 3: Сборка бекенда
 build-backend:
   stage: build-backend
   image: mcr.microsoft.com/dotnet/sdk:8.0
@@ -51,7 +89,7 @@ build-backend:
       - publish/backend/  # ← сохраняем в подпапке backend
     expire_in: 1 hour
 
-#Этап 2: Сборка фронтенда
+#Этап 4: Сборка фронтенда
 build-frontend:
   stage: build-frontend
   image: node:20
@@ -82,7 +120,7 @@ build-frontend:
     expire_in: 1 hour
 
     
-#Этап 3: Сборка образа backend
+#Этап 5: Сборка образа backend
 docker-backend:
   stage: docker-backend
   image: docker:28.0.1
@@ -102,9 +140,7 @@ docker-backend:
   needs:
     - build-backend
 
-
-
-#Этап 4: Сборка образа frontend
+#Этап 6: Сборка образа frontend
 docker-frontend:
   stage: docker-frontend
   image: docker:28.0.1
@@ -123,4 +159,8 @@ docker-frontend:
     - docker build -f Frontend/Dockerfile -t $CONTAINER_FRONTEND_IMAGE .    
     - docker push $CONTAINER_FRONTEND_IMAGE
   needs:
-    - build-frontend
+    - build-frontend    
+  
+  # Дополнительно: можно проверить, что curl работает
+  after_script:
+    - ssh -i $SSH_PRIVATE_KEY $SERVER_USER@$SERVER_IP "curl -I https://google.com 2>/dev/null | head -n1 || echo 'curl работает, но интернет?..'"
