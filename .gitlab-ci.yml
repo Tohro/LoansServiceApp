@@ -327,28 +327,35 @@ pull-images:
           exit 1
         fi
         
-        # 3. Функция для скачивания образа с проверкой
+       # 3. Функция для скачивания образа с проверкой (ИСПРАВЛЕНО)
         pull_image() {
-          local image=$1
-          local name=$2
+          local image="$1"      # кавычки важны!
+          local name="$2"       # кавычки важны!
           
           echo "------------------------------"
           echo "📦 Скачивание $name: $image"
           
-          # Проверка существования образа через manifest (с --insecure)
-          if docker manifest inspect --insecure $image &> /dev/null; then
+          # Проверка существования образа через manifest
+          # Используем стандартный синтаксис и кавычки
+          if docker manifest inspect --insecure "$image" > /dev/null 2>&1; then
             echo "✅ Образ найден в registry"
           else
             echo "❌ Образ НЕ найден в registry"
+            
+            # ДИАГНОСТИКА - временно, чтобы увидеть реальную ошибку
+            echo "--- Диагностика для $name ---"
+            docker manifest inspect --insecure "$image" || true
+            echo "--- Конец диагностики ---"
+            
             return 1
           fi
           
-          # Скачивание образа (pull не требует --insecure, если настроен daemon)
-          docker pull $image
+          # Скачивание образа
+          docker pull "$image"
           
           if [ $? -eq 0 ]; then
             echo "✅ $name успешно скачан"
-            docker images $image --format "table {{.Repository}}:{{.Tag}}\t{{.Size}}\t{{.CreatedAt}}"
+            docker images "$image" --format "table {{.Repository}}:{{.Tag}}\t{{.Size}}\t{{.CreatedAt}}"
           else
             echo "❌ Ошибка при скачивании $name"
             return 1
