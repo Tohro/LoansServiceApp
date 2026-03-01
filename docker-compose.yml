@@ -29,7 +29,7 @@ services:
     environment:
       'ASPNETCORE_ENVIRONMENT': '${ASPNETCORE_ENVIRONMENT}'
       'ASPNETCORE_URLS': 'http://+:${PORT_OUTER}'
-      'CORS__AllowedOrigins': 'http://localhost:5173'
+      'CORS__AllowedOrigins': '${CORS__AllowedOrigins}'
       'ConnectionStrings__Postgres': "Server=postgres;Port=${PG_INNER_PORT};Database=${DATABASE};Username=${POSTGRES_USER};Password=${POSTGRES_PASSWORD};"
     depends_on:
       - postgres
