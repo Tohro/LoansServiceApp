@@ -76,6 +76,7 @@ setup:
 build-backend:
   stage: build-backend
   image: mcr.microsoft.com/dotnet/sdk:8.0
+  before_script: [] 
   script:
     # Restore (как в Dockerfile)
     - dotnet restore Backend/Loan.WebApi/Loan.WebApi.csproj
@@ -97,6 +98,7 @@ build-backend:
 build-frontend:
   stage: build-frontend
   image: node:20
+  before_script: [] 
   script:
     # Переходим в папку фронтенда
     - cd Frontend
@@ -128,6 +130,7 @@ build-frontend:
 docker-backend:
   stage: docker-backend
   image: docker:28.0.1
+  before_script: [] 
   services:
     - name: docker:28.0.1-dind
       alias: docker-daemon
@@ -148,6 +151,7 @@ docker-backend:
 docker-frontend:
   stage: docker-frontend
   image: docker:28.0.1
+  before_script: [] 
   services:
     - name: docker:28.0.1-dind
       alias: docker-daemon
