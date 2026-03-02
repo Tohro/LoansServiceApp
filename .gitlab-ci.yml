@@ -388,7 +388,9 @@ pull-images:
       '
   needs:
     - docker-backend
-    - docker-frontend 
+    - docker-frontend
+    - setup-docker 
+    
 deploy:
   stage: deploy
   image: alpine:latest
