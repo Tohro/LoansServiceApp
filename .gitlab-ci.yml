@@ -1,12 +1,12 @@
 stages:
-  - test-connection
-  - setup
-  - setup-docker
-  - pull-images
   - build-backend
   - build-frontend
   - docker-backend
   - docker-frontend
+  - test-connection
+  - setup
+  - setup-docker
+  - pull-images
   - deploy
 
 variables:
@@ -285,8 +285,8 @@ pull-images:
   script:
     - |
       ssh -i $SSH_PRIVATE_KEY $SERVER_USER@$SERVER_IP '
-        BACKEND_IMAGE='"$BACKEND_IMAGE"'
-        FRONTEND_IMAGE='"$FRONTEND_IMAGE"'
+        BACKEND_IMAGE='"$CONTAINER_BACKEND_IMAGE"'
+        FRONTEND_IMAGE='"$CONTAINER_FRONTEND_IMAGE"'
         set -e  # остановиться при любой ошибке
         
         echo "=============================="
