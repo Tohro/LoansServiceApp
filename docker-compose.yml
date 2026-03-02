@@ -31,7 +31,7 @@ services:
   #--------------------------------------------------------- backend
   loans_backend_api:
     container_name: ${NAME_CONTAINER_API}
-    image: gitlab.example.com:5050/toro/loansserviceapp/backend:44229323  # образ из registry!
+    image: gitlab.example.com:5050/toro/loansserviceapp/backend:latest  # образ из registry!
     restart: unless-stopped
     ports:
       - "${PORT_OUTER}:${PORT_INNER}"
@@ -49,7 +49,7 @@ services:
   #--------------------------------------------------------- frontend
   loans_frontend:
     container_name: ${NAME_CONTAINER_FRONTEND}
-    image: gitlab.example.com:5050/toro/loansserviceapp/frontend:44229323  # образ из registry!
+    image: gitlab.example.com:5050/toro/loansserviceapp/frontend:latest  # образ из registry!
     restart: unless-stopped
     ports:
       - "8080:80"
