@@ -1,10 +1,10 @@
 stages:
+  - test-connection
+  - setup
   - build-backend
   - build-frontend
   - docker-backend
   - docker-frontend
-  - test-connection
-  - setup
   - setup-docker
   - pull-images
   - deploy
