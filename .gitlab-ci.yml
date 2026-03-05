@@ -50,6 +50,7 @@ test-connection:
     - echo "🔍 Проверяем подключение к серверу $SERVER_IP..."
     - ssh -i $SSH_PRIVATE_KEY -o ConnectTimeout=10 $SERVER_USER@$SERVER_IP "echo '✅ Подключение успешно!' && hostname && whoami"
   allow_failure: false  # если не подключится, пайплайн упадёт
+  when: manual
 
 # Этап 2: Проверка и установка curl
 setup:
@@ -71,6 +72,7 @@ setup:
       '
     
     - echo "🎉 Готово! Сервер готов к работе."
+  when: manual
 
 # Этап 3: Сборка бекенда
 build-backend:
@@ -93,6 +95,7 @@ build-backend:
     paths:
       - publish/backend/  # ← сохраняем в подпапке backend
     expire_in: 1 hour
+  when: manual
 
 #Этап 4: Сборка фронтенда
 build-frontend:
@@ -124,6 +127,7 @@ build-frontend:
     paths:
       - publish/frontend/  # ← готовые файлы для Docker
     expire_in: 1 hour
+  when: manual
 
     
 #Этап 5: Сборка образа backend
@@ -146,6 +150,7 @@ docker-backend:
     - docker push $CONTAINER_BACKEND_IMAGE
   needs:
     - build-backend
+  when: manual
 
 #Этап 6: Сборка образа frontend
 docker-frontend:
@@ -167,7 +172,8 @@ docker-frontend:
     - docker build -f Frontend/Dockerfile -t $CONTAINER_FRONTEND_IMAGE .    
     - docker push $CONTAINER_FRONTEND_IMAGE
   needs:
-    - build-frontend    
+    - build-frontend   
+  when: manual 
 
 #Этап 6: Установка Docker/Compose
 setup-docker:
@@ -282,6 +288,7 @@ setup-docker:
         echo "🔧 Docker Compose: $(docker-compose --version)"
         echo "------------------------"
       '
+  when: manual
 
 pull-images:
   stage: pull-images
@@ -390,6 +397,7 @@ pull-images:
     - docker-backend
     - docker-frontend
     - setup-docker 
+  when: manual
     
 deploy:
   stage: deploy
@@ -426,6 +434,7 @@ deploy:
         docker-compose down --remove-orphans || true
         docker-compose up -d
       "
+  when: manual
   
 
 
