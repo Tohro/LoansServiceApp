@@ -51,7 +51,7 @@ test-connection:
     - ssh -i $SSH_PRIVATE_KEY -o ConnectTimeout=10 $SERVER_USER@$SERVER_IP "echo '✅ Подключение успешно!' && hostname && whoami"
   allow_failure: false  # если не подключится, пайплайн упадёт
   when: manual
-
+  manual_confirmation: "Вы уверены, что хотите проверить подключение?"
 # Этап 2: Проверка и установка curl
 setup:
   stage: setup
