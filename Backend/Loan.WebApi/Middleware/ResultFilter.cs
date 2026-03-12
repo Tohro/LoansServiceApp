@@ -17,11 +17,11 @@ public class ResultFilter(ProblemDetailsFactory detailsFactory, ILogger<ResultFi
                 resultType.GetGenericTypeDefinition() == typeof(Result<>))
             {
                 var successProp = resultType.GetProperty("Success");
-                var errorMessageProp = resultType.GetProperty("ErrorMessage");
+                var errorException = resultType.GetProperty("errorException");
                 var valueProp = resultType.GetProperty("Value");
 
                 var success = (bool?)successProp?.GetValue(objectResult.Value) ?? false;
-                var error = (string?)errorMessageProp?.GetValue(objectResult.Value);
+                var error = (Exception?)errorException?.GetValue(objectResult.Value);
                 var value = valueProp?.GetValue(objectResult.Value);
 
                 if (success)
@@ -38,17 +38,8 @@ public class ResultFilter(ProblemDetailsFactory detailsFactory, ILogger<ResultFi
                 }
                 else
                 {
-                    var problemDetails = detailsFactory.CreateFromEmptyData(context.HttpContext, error);
-
-                    logger.LogWarning("Failed ResultFilter execution. Status: {Status}, Detail: {Detail}, Path: {Path}",
-                        problemDetails.Status, problemDetails.Detail, context.HttpContext.Request.Path);
-
-                    context.Result = new ObjectResult(problemDetails)
-                    {
-                        DeclaredType = typeof(ProblemDetails),
-                        StatusCode = problemDetails.Status,
-                        ContentTypes = { "application/json" }
-                    };
+                   logger.LogWarning("Failed ResultFilter execution.  Path: {Path}", context.HttpContext.Request.Path);
+                    if (error != null) throw error;
                 }
             }
         }

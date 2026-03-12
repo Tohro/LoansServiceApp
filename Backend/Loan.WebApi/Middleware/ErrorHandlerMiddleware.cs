@@ -2,6 +2,7 @@ using FluentValidation;
 using Loan.WebApi.Infrastructure;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Infrastructure;
+using Loan.Domain.DomainExceptions;
 
 namespace Loan.WebApi.Middleware;
 
@@ -24,35 +25,44 @@ public class ErrorHandlerMiddleware
         }
         catch (Exception exception)
         {
-            logger.LogError(exception,
-                "Error has happened with {RequestPath}, the message is {ErrorMessage}",
-                context.Request.Path.Value,exception.Message);
-            
-            var httpStatusCode = exception switch
+            var (httpStatusCode, problemDetails) = exception switch
             {
-                 ValidationException => StatusCodes.Status400BadRequest,
-                 
-                 
-                _ => StatusCodes.Status500InternalServerError
+                ValidationException validationException => 
+                (
+                    StatusCodes.Status400BadRequest,
+                    detailsFactory.CreateFromValidation(context, validationException, StatusCodes.Status400BadRequest)
+                ),
+                
+                NotFoundLoanDomainException notFoundException =>
+                (
+                    StatusCodes.Status404NotFound,
+                    detailsFactory.CreateProblemDetails(context, StatusCodes.Status404NotFound, notFoundException.Message)
+                ),
+                
+                _ =>
+                (
+                    StatusCodes.Status500InternalServerError,
+                    detailsFactory.CreateProblemDetails(context, StatusCodes.Status500InternalServerError, "Unhandled error")
+                )
             };
-            ProblemDetails problemDetails;
+
             switch (exception)
             {
-
-               case ValidationException validationException :
-                   problemDetails = detailsFactory.CreateFromValidation(context, validationException,httpStatusCode);
-                   logger.LogError(validationException,"Somebody sent invalid request.");
-                   break;
-           
-                 
-                default:
-                    problemDetails = detailsFactory.CreateProblemDetails(context,
-                        StatusCodes.Status500InternalServerError, "Unhandled error! Nani");
-                    logger.LogError(exception,"Unhandled exception occured");
+                case ValidationException:
+                    logger.LogWarning(exception, "Validation failed for {RequestPath}", context.Request.Path.Value);
                     break;
-            };
-            context.Response.StatusCode = problemDetails.Status?? StatusCodes.Status500InternalServerError;
-            await context.Response.WriteAsJsonAsync(problemDetails,problemDetails.GetType());
+                
+                case NotFoundLoanDomainException:
+                    logger.LogWarning(exception, "Resource not found for {RequestPath}", context.Request.Path.Value);
+                    break;
+                
+                default:
+                    logger.LogError(exception, "Unhandled exception for {RequestPath}", context.Request.Path.Value);
+                    break;
+            }
+
+            context.Response.StatusCode = httpStatusCode;
+            await context.Response.WriteAsJsonAsync(problemDetails, problemDetails.GetType());
         }
     }
 }
