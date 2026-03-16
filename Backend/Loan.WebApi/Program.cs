@@ -1,8 +1,10 @@
+using System.Reflection;
 using Loan.Domain.DependencyInjection;
 using Loan.Storage;
 using Loan.Storage.DependencyInjection;
 using Loan.WebApi.Middleware;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.OpenApi.Models;
 
 namespace Loan.WebApi;
 
@@ -17,7 +19,21 @@ public class Program
 
         // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
         builder.Services.AddEndpointsApiExplorer();
-        builder.Services.AddSwaggerGen();
+        builder.Services.AddSwaggerGen(c =>
+        {
+            c.SwaggerDoc("v1", new OpenApiInfo 
+            { 
+                Title = "Loans API", 
+                Version = "v1",
+                Description = "API для управления заявками на займы"
+            });
+            
+            // Включаем XML-комментарии
+            var xmlFile = $"{Assembly.GetExecutingAssembly().GetName().Name}.xml";
+            var xmlPath = Path.Combine(AppContext.BaseDirectory, xmlFile);
+            c.IncludeXmlComments(xmlPath);
+        });
+        
         builder.Services.AddControllers(options =>
         {
             options.Filters.Add<ResultFilter>();
