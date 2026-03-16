@@ -54,7 +54,7 @@ public class UpdateLoanUseCaseShould
         Assert.True(result.Success);
         Assert.NotNull(result.Value);
         Assert.Equal(loanNumber, result.Value.Number);
-        Assert.Null(result.ErrorMessage);
+        Assert.Null(result.errorException);
     }
 
     [Fact]
@@ -76,7 +76,9 @@ public class UpdateLoanUseCaseShould
         // Assert
         Assert.False(result.Success);
         Assert.Null(result.Value);
-        Assert.Equal($"Loan with id {loanNumber} was not found", result.ErrorMessage);
+        Assert.NotNull(result.errorException);
+        Assert.IsType<Loan.Domain.DomainExceptions.NotFoundLoanDomainException>(result.errorException);
+        Assert.Contains(loanNumber, result.errorException.Message);
     }
 
     [Fact]

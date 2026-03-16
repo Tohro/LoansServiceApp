@@ -54,7 +54,7 @@ public class GetAllLoansUseCaseShould
         Assert.True(result.Success);
         Assert.NotNull(result.Value);
         Assert.Equal(expectedLoans.Count(), result.Value.Count());
-        Assert.Null(result.ErrorMessage);
+        Assert.Null(result.errorException);
     }
 
     [Fact]

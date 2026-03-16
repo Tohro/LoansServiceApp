@@ -138,76 +138,76 @@ public class FilterCommandValidatorShould
             .WithErrorMessage("Минимальный срок не может превышать максимальный.");
     }
 
-    public static IEnumerable<object[]> GetValidCommands()
+    public static IEnumerable<object?[]> GetValidCommands()
     {
         // Все параметры null
-        yield return new object[] { null, null, null, null, null };
+        yield return new object?[] { null, null, null, null, null };
         
         // Только статус
-        yield return new object[] { LoanStatus.Published, null, null, null, null };
-        yield return new object[] { LoanStatus.Unpublished, null, null, null, null };
+        yield return new object?[] { LoanStatus.Published, null, null, null, null };
+        yield return new object?[] { LoanStatus.Unpublished, null, null, null, null };
         
         // Валидные диапазоны сумм
-        yield return new object[] { null, 0m, 10000m, null, null };
-        yield return new object[] { null, 5000m, 50000m, null, null };
-        yield return new object[] { null, 10000m, 10000m, null, null }; // Min = Max
+        yield return new object?[] { null, 0m, 10000m, null, null };
+        yield return new object?[] { null, 5000m, 50000m, null, null };
+        yield return new object?[] { null, 10000m, 10000m, null, null }; // Min = Max
         
         // Валидные диапазоны сроков
-        yield return new object[] { null, null, null, 0, 12 };
-        yield return new object[] { null, null, null, 6, 24 };
-        yield return new object[] { null, null, null, 12, 12 }; // Min = Max
+        yield return new object?[] { null, null, null, 0, 12 };
+        yield return new object?[] { null, null, null, 6, 24 };
+        yield return new object?[] { null, null, null, 12, 12 }; // Min = Max
         
         // Только минимальные значения
-        yield return new object[] { null, 1000m, null, null, null };
-        yield return new object[] { null, null, null, 6, null };
+        yield return new object?[] { null, 1000m, null, null, null };
+        yield return new object?[] { null, null, null, 6, null };
         
         // Только максимальные значения
-        yield return new object[] { null, null, 50000m, null, null };
-        yield return new object[] { null, null, null, null, 36 };
+        yield return new object?[] { null, null, 50000m, null, null };
+        yield return new object?[] { null, null, null, null, 36 };
         
         // Все параметры заполнены
-        yield return new object[] { LoanStatus.Published, 5000m, 50000m, 6, 36 };
+        yield return new object?[] { LoanStatus.Published, 5000m, 50000m, 6, 36 };
     }
 
-    public static IEnumerable<object[]> GetInvalidMinAmountCommands()
+    public static IEnumerable<object?[]> GetInvalidMinAmountCommands()
     {
-        yield return new object[] { null, -1m, null, null, null };
-        yield return new object[] { null, -1000m, 10000m, null, null };
-        yield return new object[] { null, -0.01m, null, null, null };
+        yield return new object?[] { null, -1m, null, null, null };
+        yield return new object?[] { null, -1000m, 10000m, null, null };
+        yield return new object?[] { null, -0.01m, null, null, null };
     }
 
-    public static IEnumerable<object[]> GetInvalidMaxAmountCommands()
+    public static IEnumerable<object?[]> GetInvalidMaxAmountCommands()
     {
-        yield return new object[] { null, null, -1m, null, null };
-        yield return new object[] { null, 1000m, -10000m, null, null };
-        yield return new object[] { null, null, -0.01m, null, null };
+        yield return new object?[] { null, null, -1m, null, null };
+        yield return new object?[] { null, 1000m, -10000m, null, null };
+        yield return new object?[] { null, null, -0.01m, null, null };
     }
 
-    public static IEnumerable<object[]> GetInvalidAmountRangeCommands()
+    public static IEnumerable<object?[]> GetInvalidAmountRangeCommands()
     {
-        yield return new object[] { null, 10000m, 5000m, null, null };
-        yield return new object[] { null, 50000m, 10000m, null, null };
-        yield return new object[] { null, 100m, 99.99m, null, null };
+        yield return new object?[] { null, 10000m, 5000m, null, null };
+        yield return new object?[] { null, 50000m, 10000m, null, null };
+        yield return new object?[] { null, 100m, 99.99m, null, null };
     }
 
-    public static IEnumerable<object[]> GetInvalidMinTermCommands()
+    public static IEnumerable<object?[]> GetInvalidMinTermCommands()
     {
-        yield return new object[] { null, null, null, -1, null };
-        yield return new object[] { null, null, null, -12, 24 };
-        yield return new object[] { null, null, null, -100, null };
+        yield return new object?[] { null, null, null, -1, null };
+        yield return new object?[] { null, null, null, -12, 24 };
+        yield return new object?[] { null, null, null, -100, null };
     }
 
-    public static IEnumerable<object[]> GetInvalidMaxTermCommands()
+    public static IEnumerable<object?[]> GetInvalidMaxTermCommands()
     {
-        yield return new object[] { null, null, null, null, -1 };
-        yield return new object[] { null, null, null, 12, -24 };
-        yield return new object[] { null, null, null, null, -100 };
+        yield return new object?[] { null, null, null, null, -1 };
+        yield return new object?[] { null, null, null, 12, -24 };
+        yield return new object?[] { null, null, null, null, -100 };
     }
 
-    public static IEnumerable<object[]> GetInvalidTermRangeCommands()
+    public static IEnumerable<object?[]> GetInvalidTermRangeCommands()
     {
-        yield return new object[] { null, null, null, 24, 12 };
-        yield return new object[] { null, null, null, 36, 6 };
-        yield return new object[] { null, null, null, 10, 9 };
+        yield return new object?[] { null, null, null, 24, 12 };
+        yield return new object?[] { null, null, null, 36, 6 };
+        yield return new object?[] { null, null, null, 10, 9 };
     }
 }
