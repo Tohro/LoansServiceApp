@@ -21,7 +21,7 @@ internal class UpdateLoanUseCase(
         
         if (loanUpdated == null)
         {
-            return Result<Models.Loan>.Fail($"Loan with id {request.Number} was not found");
+            return Result<Models.Loan>.Fail(new NotFoundLoanDomainException($"Loan with id {request.Number} was not found"));
         }
         await scope.Commit(cancellationToken);
         
