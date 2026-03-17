@@ -1,4 +1,6 @@
 stages:
+  - test-unit
+  - test-integration
   - test-connection
   - setup
   - build-backend
@@ -42,7 +44,87 @@ before_script:
   - mkdir -p ~/.ssh
   - ssh-keyscan -H $SERVER_IP >> ~/.ssh/known_hosts 2>/dev/null
 
-# Этап 1: Проверка подключения
+
+# Этап 1: Юнит-тесты
+test-unit:
+  stage: test-unit
+  image: mcr.microsoft.com/dotnet/sdk:9.0
+  before_script: []
+  script:
+    - echo "🧪 Запуск юнит-тестов..."
+    
+    # Restore зависимостей для тестов
+    - dotnet restore tests/Loan.Domain.Tests/Loan.Domain.Tests.csproj
+    
+      # Запускаем тесты 
+    - |
+      dotnet test tests/Loan.Domain.Tests/Loan.Domain.Tests.csproj \
+        --configuration Release \
+        --filter "Category=Unit" \
+        --logger "trx;LogFileName=test-results.trx" \
+        --results-directory TestResults-Unit
+    
+    - echo "✅ Юнит-тесты завершены"
+
+  artifacts:
+    when: always
+    reports:
+      junit: TestResults-Unit/*.trx
+    paths:
+      - TestResults-Unit/
+    expire_in: 1 week
+
+  allow_failure: false
+
+# Этап 2: Интеграционные тесты
+test-integration:
+  stage: test-integration
+  image: mcr.microsoft.com/dotnet/sdk:9.0
+  services:
+    - name: docker:28.0.1-dind
+      alias: docker
+  variables:
+    DOCKER_HOST: "tcp://docker:2375"
+    DOCKER_TLS_CERTDIR: ""
+    DOCKER_DRIVER: "overlay2"
+    TESTCONTAINERS_HOST_OVERRIDE: "docker"
+    TESTCONTAINERS_RYUK_DISABLED: "true"  
+  before_script:
+    - apt-get update && apt-get install -y --no-install-recommends docker.io curl
+    - timeout 30s sh -c 'until docker info >/dev/null 2>&1; do echo "⏳ Waiting for Docker daemon..."; sleep 2; done'
+    - docker version
+    - echo "✅ Docker daemon is ready"
+  script:
+    - echo "🧪 Запуск интеграционных тестов..."
+
+    # Восстановление зависимостей
+    - dotnet restore tests/Loan.Storage.Tests/Loan.Storage.Tests.csproj
+    
+    # Запуск интеграционных тестов
+    - |
+      dotnet test tests/Loan.Storage.Tests/Loan.Storage.Tests.csproj \
+        --configuration Release \
+        --filter "Category=Integration" \
+        --logger "trx;LogFileName=integration-results.trx" \
+        --results-directory TestResults-Integration
+    
+    - echo "✅ Интеграционные тесты завершены"
+  
+  artifacts:
+    when: always
+    reports:
+      junit: TestResults-Integration/*.trx
+    paths:
+      - TestResults-Integration/
+    expire_in: 1 week
+  
+  needs:
+    - test-unit
+  
+  allow_failure: false
+  when: on_success
+
+# Этап 3: Проверка подключения
 test-connection:
   stage: test-connection
   image: alpine:latest
@@ -52,7 +134,8 @@ test-connection:
   allow_failure: false  # если не подключится, пайплайн упадёт
   when: manual
   manual_confirmation: "Вы уверены, что хотите проверить подключение?"
-# Этап 2: Проверка и установка curl
+
+# Этап 4: Проверка и установка curl
 setup:
   stage: setup
   image: alpine:latest
@@ -74,7 +157,7 @@ setup:
     - echo "🎉 Готово! Сервер готов к работе."
   when: manual
 
-# Этап 3: Сборка бекенда
+# Этап 5: Сборка бекенда
 build-backend:
   stage: build-backend
   image: mcr.microsoft.com/dotnet/sdk:8.0
@@ -91,13 +174,16 @@ build-backend:
 
      # Проверяем, что файлы создались
     - ls -la publish/backend/  # проверяем правильную папку
+
   artifacts:
     paths:
       - publish/backend/  # ← сохраняем в подпапке backend
     expire_in: 1 hour
+
+  needs: ["test-unit","test-integration"]
   when: manual
 
-#Этап 4: Сборка фронтенда
+#Этап 6: Сборка фронтенда
 build-frontend:
   stage: build-frontend
   image: node:20
@@ -123,14 +209,14 @@ build-frontend:
     
     # Возвращаемся в корень
     - cd ..
+
   artifacts:
     paths:
       - publish/frontend/  # ← готовые файлы для Docker
     expire_in: 1 hour
   when: manual
 
-    
-#Этап 5: Сборка образа backend
+#Этап 7: Сборка образа backend
 docker-backend:
   stage: docker-backend
   image: docker:28.0.1
@@ -150,9 +236,11 @@ docker-backend:
     - docker push $CONTAINER_BACKEND_IMAGE
   needs:
     - build-backend
+    - test-unit
+    - test-integration
   when: manual
 
-#Этап 6: Сборка образа frontend
+#Этап 8: Сборка образа frontend
 docker-frontend:
   stage: docker-frontend
   image: docker:28.0.1
@@ -175,7 +263,7 @@ docker-frontend:
     - build-frontend   
   when: manual 
 
-#Этап 6: Установка Docker/Compose
+#Этап 9: Установка Docker/Compose
 setup-docker:
   stage: setup-docker
   image: alpine:latest
@@ -290,6 +378,7 @@ setup-docker:
       '
   when: manual
 
+#Этап 10: ЗАГРУЗКА ОБРАЗОВ ИЗ GITLAB REGISTRY
 pull-images:
   stage: pull-images
   image: alpine:latest
@@ -398,7 +487,8 @@ pull-images:
     - docker-frontend
     - setup-docker 
   when: manual
-    
+
+#Этап 11: DEPLOY (создание папки, копирование файлов, запуск)
 deploy:
   stage: deploy
   image: alpine:latest
