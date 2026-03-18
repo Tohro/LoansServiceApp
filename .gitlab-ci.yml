@@ -20,10 +20,9 @@ variables:
   NODE_VERSION: '20'
   
   # Docker
-  REGISTRY: "gitlab.example.com:5050"
-  CONTAINER_BACKEND_IMAGE: $REGISTRY/toro/loansserviceapp/backend:latest
-  CONTAINER_FRONTEND_IMAGE: $REGISTRY/toro/loansserviceapp/frontend:latest
-  COMPOSE_DIR: "/home/toro/loan-app"
+  CONTAINER_BACKEND_IMAGE: ${REGISTRY}/${UserName}/${BACKEND_IMAGE_PATH}:latest
+  CONTAINER_FRONTEND_IMAGE: ${REGISTRY}/${UserName}/${FRONTEND_IMAGE_PATH}:latest
+  COMPOSE_DIR: "/home/${UserName}/${AppName}"
 
 cache:
   key: "$CI_JOB_NAME-$CI_COMMIT_REF_SLUG"
@@ -231,16 +230,22 @@ docker-backend:
   services:
     - name: docker:28.0.1-dind
       alias: docker-daemon
+      #нельзя переменные использовать.ограничение gitlab nani!?
       command: ["--tls=false", "--insecure-registry=gitlab.example.com:5050"]
   variables:
     DOCKER_HOST: tcp://docker-daemon:2375
     DOCKER_TLS_CERTDIR: ""
   script:
+     # Диагностика
+    - echo "REGISTRY = '$REGISTRY'"
+    - echo "UserName = '$UserName'"
+    - echo "BACKEND_IMAGE_PATH = '$BACKEND_IMAGE_PATH'"
+    - echo "CONTAINER_BACKEND_IMAGE = '$CONTAINER_BACKEND_IMAGE'"
     # Логинимся с http://
-    - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
+    - echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin "$CI_REGISTRY"
     - ls -la publish/backend/
-    - docker build -f Backend/Loan.WebApi/Dockerfile  -t $CONTAINER_BACKEND_IMAGE .
-    - docker push $CONTAINER_BACKEND_IMAGE
+    - docker build -f Backend/Loan.WebApi/Dockerfile  -t "$CONTAINER_BACKEND_IMAGE" .
+    - docker push "$CONTAINER_BACKEND_IMAGE"
   needs:
     - build-backend
     - test-unit
@@ -255,17 +260,23 @@ docker-frontend:
   services:
     - name: docker:28.0.1-dind
       alias: docker-daemon
+      #нельзя переменные использовать.ограничение gitlab nani!?
       command: ["--tls=false", "--insecure-registry=gitlab.example.com:5050"]
   variables:
     DOCKER_HOST: tcp://docker-daemon:2375
     DOCKER_TLS_CERTDIR: ""
   script:
-    - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY    
+    # Диагностика
+    - echo "REGISTRY = '$REGISTRY'"
+    - echo "UserName = '$UserName'"
+    - echo "FRONTEND_IMAGE_PATH = '$FRONTEND_IMAGE_PATH'"
+    - echo "CONTAINER_FRONTEND_IMAGE = '$CONTAINER_FRONTEND_IMAGE'"
+    - echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin "$CI_REGISTRY"
     # Проверяем, что есть папка с собранными файлами
     - ls -la publish/frontend/    
     # Используем Dockerfile прямо из папки Frontend
-    - docker build -f Frontend/Dockerfile -t $CONTAINER_FRONTEND_IMAGE .    
-    - docker push $CONTAINER_FRONTEND_IMAGE
+    - docker build -f Frontend/Dockerfile -t "$CONTAINER_FRONTEND_IMAGE" .
+    - docker push "$CONTAINER_FRONTEND_IMAGE"
   needs:
     - build-frontend   
   when: manual 
@@ -394,6 +405,9 @@ pull-images:
       ssh -i $SSH_PRIVATE_KEY $SERVER_USER@$SERVER_IP '
         BACKEND_IMAGE='"$CONTAINER_BACKEND_IMAGE"'
         FRONTEND_IMAGE='"$CONTAINER_FRONTEND_IMAGE"'
+        REGISTRY='"$REGISTRY"'
+        CI_REGISTRY_USER='"$CI_REGISTRY_USER"'
+        CI_REGISTRY_PASSWORD='"$CI_REGISTRY_PASSWORD"'
         set -e  # остановиться при любой ошибке
         
         echo "=============================="
@@ -428,7 +442,7 @@ pull-images:
         echo "🔐 Аутентификация в '"$REGISTRY"'..."
         
           # Используем --password-stdin для не-интерактивного режима
-        echo "'"$CI_REGISTRY_PASSWORD"'" | docker login gitlab.example.com:5050 -u "'"$CI_REGISTRY_USER"'" --password-stdin
+        echo "$CI_REGISTRY_PASSWORD" | docker login "http://$REGISTRY" -u "$CI_REGISTRY_USER" --password-stdin
         
         if [ $? -eq 0 ]; then
           echo "✅ Успешный логин"
@@ -515,6 +529,9 @@ deploy:
     - |
       ssh -i $SSH_PRIVATE_KEY $SERVER_USER@$SERVER_IP "
         set -e
+        REGISTRY='"$REGISTRY"'
+        CI_REGISTRY_USER='"$CI_REGISTRY_USER"'
+        CI_REGISTRY_PASSWORD='"$CI_REGISTRY_PASSWORD"'
         cd $COMPOSE_DIR
         
         echo '📄 Проверка файлов:'
@@ -522,7 +539,7 @@ deploy:
         ls -la .env 2>/dev/null || echo '⚠️ .env отсутствует'
         
         echo '🔐 Логин в registry...'
-        echo '$CI_REGISTRY_PASSWORD' | docker login $CI_REGISTRY -u $CI_REGISTRY_USER --password-stdin
+        echo '$CI_REGISTRY_PASSWORD' | docker login "http://$REGISTRY" -u "$CI_REGISTRY_USER" --password-stdin
         
         echo '📦 Обновление образов...'
         docker-compose pull
