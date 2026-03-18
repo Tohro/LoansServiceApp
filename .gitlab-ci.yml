@@ -44,6 +44,13 @@ before_script:
   - mkdir -p ~/.ssh
   - ssh-keyscan -H $SERVER_IP >> ~/.ssh/known_hosts 2>/dev/null
 
+workflow:
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == "develop" && $CI_PIPELINE_SOURCE == "push"
+      when: never  # не запускать при пуше в develop
+    - if: $CI_COMMIT_BRANCH == "main" && $CI_PIPELINE_SOURCE == "push"
+      when: never  # не запускать при пуше в main
 
 # Этап 1: Юнит-тесты
 test-unit:
