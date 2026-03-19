@@ -151,13 +151,13 @@
 
 Для работы pipeline необходимо создать следующие переменные в **Settings → CI/CD → Variables**:
 
-| Переменная | Описание | Тип | Защищена | Развернута |
-|------------|----------|-----|----------|------------|
-| `AppName` | Название приложения | Variable | ✓ | ✓ |
-| `BACKEND_IMAGE_PATH` | Путь к образу backend в registry | Variable | ✓ | ✓ |
-| `FRONTEND_IMAGE_PATH` | Путь к образу frontend в registry | Variable | ✓ | ✓ |
-| `REGISTRY` | Адрес GitLab Container Registry | Variable | ✓ | ✓ |
-| `SERVER_IP` | IP-адрес сервера для развертывания | Variable | - | ✓ |
-| `SERVER_USER` | Пользователь для подключения к серверу | Variable | - | ✓ |
-| `SSH_PRIVATE_KEY` | SSH ключ для подключения к серверу | File | - | ✓ |
-| `UserName` | Имя пользователя GitLab | Variable | ✓ | ✓ |
+| Переменная | Описание | Тип |
+|------------|----------|-----|
+| `AppName` | Название приложения | Variable | 
+| `BACKEND_IMAGE_PATH` | Путь к образу backend в registry | Variable |
+| `FRONTEND_IMAGE_PATH` | Путь к образу frontend в registry | Variable |
+| `REGISTRY` | Адрес GitLab Container Registry | Variable | 
+| `SERVER_IP` | IP-адрес сервера для развертывания | Variable |
+| `SERVER_USER` | Пользователь для подключения к серверу | Variable | 
+| `SSH_PRIVATE_KEY` | SSH ключ для подключения к серверу | File | 
+| `UserName` | Имя пользователя GitLab | Variable | 
