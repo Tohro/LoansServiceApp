@@ -4,16 +4,22 @@ public class Result<T>
 {
     public bool Success { get; }
     public T? Value { get; }
-    public string? ErrorMessage { get; }
-    private Result(bool success, T? value = default, string? errorMessage = null)
+    public Exception? errorException { get; }
+    private Result(bool success, T? value = default)
     {
         Success = success;
         Value = value;
-        ErrorMessage = errorMessage;
+    }
+    
+    private Result(bool success, Exception error, T? value = default)
+    {
+        Success = success;
+        Value = value;
+        errorException = error;
     }
 
     public static Result<T> Ok(T value) =>
         new Result<T>(true, value);
 
-    public static Result<T> Fail(string message) => new Result<T>(false, default, message);
+    public static Result<T> Fail(Exception error) => new Result<T>(false, error );
 }

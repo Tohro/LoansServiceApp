@@ -119,3 +119,45 @@
 -  `postgres` -- база данных PostgreSQL
 -  `backend` -- .NET 8 Web API
 -  `frontend` -- Vue 3 + Nginx
+
+---
+## Тестирование
+
+-  **Юнит-тесты** -- тестирование бизнес-логики и сервисов
+-  **Интеграционные тесты** -- тестирование с реальной базой данных
+## 🚀 CI/CD Pipeline (GitLab)
+
+В проект добавлен CI/CD pipeline для GitLab (использовал локальный GitLab!).
+
+Развертывание выполнялось на локальной виртуальной машине через VirtualBox с Ubuntu 24.04.
+
+
+
+### Этапы Pipeline
+
+1. **test-unit** -- запуск юнит-тестов
+2. **test-integration** -- запуск интеграционных тестов
+3. **test-connection** -- проверка подключения к серверу развертывания
+4. **setup** -- проверка и установка curl
+5. **build-backend** -- сборка backend приложения
+6. **build-frontend** -- сборка frontend приложения
+7. **docker-backend** -- сборка Docker образа backend и загрузка в GitLab Registry
+8. **docker-frontend** -- сборка Docker образа frontend и загрузка в GitLab Registry
+9. **setup-docker** -- установка Docker/Docker Compose на сервере развертывания
+10. **pull-images** -- загрузка образов из GitLab Registry на сервер
+11. **deploy** -- развертывание приложения на сервере и запуск через docker-compose
+
+### Настройка переменных CI/CD
+
+Для работы pipeline необходимо создать следующие переменные в **Settings → CI/CD → Variables**:
+
+| Переменная | Описание | Тип | Защищена | Развернута |
+|------------|----------|-----|----------|------------|
+| `AppName` | Название приложения | Variable | ✓ | ✓ |
+| `BACKEND_IMAGE_PATH` | Путь к образу backend в registry | Variable | ✓ | ✓ |
+| `FRONTEND_IMAGE_PATH` | Путь к образу frontend в registry | Variable | ✓ | ✓ |
+| `REGISTRY` | Адрес GitLab Container Registry | Variable | ✓ | ✓ |
+| `SERVER_IP` | IP-адрес сервера для развертывания | Variable | - | ✓ |
+| `SERVER_USER` | Пользователь для подключения к серверу | Variable | - | ✓ |
+| `SSH_PRIVATE_KEY` | SSH ключ для подключения к серверу | File | - | ✓ |
+| `UserName` | Имя пользователя GitLab | Variable | ✓ | ✓ |
